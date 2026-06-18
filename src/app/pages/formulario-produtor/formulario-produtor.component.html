@@ -1,0 +1,86 @@
+<div class="page-container">
+  <div class="card">
+
+    <div class="card-header">
+      <button mat-icon-button class="btn-back" (click)="voltar()">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <span class="breadcrumb">
+        Cadastro de Produtores /
+        <strong>{{ isEdicao ? 'Editar Cadastro' : 'Novo Cadastro' }}</strong>
+      </span>
+      <span class="spacer"></span>
+      <button mat-flat-button class="btn-salvar" (click)="salvar()" [disabled]="salvando()">
+        {{ salvando() ? 'SALVANDO...' : 'SALVAR' }}
+      </button>
+    </div>
+
+    <div class="form-body" [formGroup]="form">
+
+      <div class="form-row">
+        <mat-form-field class="field-nome" appearance="outline">
+          <mat-label>Nome *</mat-label>
+          <input matInput formControlName="nome" />
+        </mat-form-field>
+
+        <mat-form-field class="field-data" appearance="outline">
+          <mat-label>Data Inicial *</mat-label>
+          <input matInput [matDatepicker]="pickerInicial" formControlName="dataInicial" />
+          <mat-datepicker-toggle matSuffix [for]="pickerInicial"></mat-datepicker-toggle>
+          <mat-datepicker #pickerInicial></mat-datepicker>
+        </mat-form-field>
+
+        <mat-form-field class="field-data" appearance="outline">
+          <mat-label>Data Final *</mat-label>
+          <input matInput [matDatepicker]="pickerFinal" [min]="dataInicialValue" formControlName="dataFinal" />
+          <mat-datepicker-toggle matSuffix [for]="pickerFinal"></mat-datepicker-toggle>
+          <mat-datepicker #pickerFinal></mat-datepicker>
+          <mat-error *ngIf="dataFinalInvalida">Data final não pode ser anterior à data inicial.</mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="form-row">
+        <div class="field-propriedades">
+          <mat-form-field class="select-full" appearance="outline">
+            <mat-label>Propriedades *</mat-label>
+            <mat-select formControlName="propriedadeIds" multiple>
+              <mat-select-trigger>
+                <mat-chip-set>
+                  <mat-chip
+                    *ngFor="let p of propriedadesSelecionadas"
+                    (removed)="removerPropriedade(p.id)"
+                    class="chip-prop">
+                    {{ p.nome }}
+                    <button matChipRemove>
+                      <mat-icon>cancel</mat-icon>
+                    </button>
+                  </mat-chip>
+                </mat-chip-set>
+              </mat-select-trigger>
+              <mat-option *ngFor="let p of propriedades()" [value]="p.id">{{ p.nome }}</mat-option>
+            </mat-select>
+            <mat-hint *ngIf="(form.get('propriedadeIds')?.value?.length ?? 0) > 0">
+              {{ form.get('propriedadeIds')?.value?.length }} selecionada(s)
+            </mat-hint>
+          </mat-form-field>
+        </div>
+
+        <mat-form-field class="field-laboratorio" appearance="outline">
+          <mat-label>Laboratório *</mat-label>
+          <mat-select formControlName="laboratorioId">
+            <mat-option *ngFor="let lab of laboratorios()" [value]="lab.id">{{ lab.nome }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="form-row">
+        <mat-form-field class="field-full" appearance="outline">
+          <mat-label>Observações</mat-label>
+          <textarea matInput formControlName="observacoes" rows="2" maxlength="100"></textarea>
+          <mat-hint align="end">{{ obsLength }}/100</mat-hint>
+        </mat-form-field>
+      </div>
+
+    </div>
+  </div>
+</div>

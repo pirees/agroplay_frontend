@@ -1,0 +1,34 @@
+@use '@angular/material' as mat;
+
+html {
+  @include mat.theme((
+    color: (
+      primary: mat.$green-palette,
+      tertiary: mat.$blue-palette,
+    ),
+    typography: Roboto,
+    density: 0,
+  ));
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+  background: #f0f0f0;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+.snack-success .mdc-snackbar__surface {
+  background: #323232 !important;
+}
+
+.snack-error .mdc-snackbar__surface {
+  background: #c62828 !important;
+}
+
+.mat-mdc-snack-bar-label {
+  color: white !important;
+}

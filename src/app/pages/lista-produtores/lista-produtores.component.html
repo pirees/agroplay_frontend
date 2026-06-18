@@ -1,0 +1,108 @@
+<div class="page-container">
+  <div class="card">
+
+    <div class="card-header">
+      <button mat-icon-button class="btn-back" disabled>
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <span class="card-title">Cadastro de Produtores</span>
+    </div>
+
+    @if (!searchMode()) {
+      <div class="toolbar">
+        <span class="registros-label">Registros ({{ filteredProdutores().length }})</span>
+        <button mat-button class="btn-adicionar" (click)="adicionar()">
+          <mat-icon>add</mat-icon> ADICIONAR
+        </button>
+        <span class="spacer"></span>
+        <button mat-icon-button (click)="toggleSearch()">
+          <mat-icon>search</mat-icon>
+        </button>
+      </div>
+    }
+
+    @if (searchMode()) {
+      <div class="search-bar">
+        <mat-icon class="search-icon">search</mat-icon>
+        <input
+          class="search-input"
+          placeholder="Pesquisar por Código ou Nome"
+          [ngModel]="searchTerm()"
+          (ngModelChange)="searchTerm.set($event); onSearch()"
+          autofocus
+        />
+        <button mat-icon-button (click)="closeSearch()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+    }
+
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Nome</th>
+            <th>Data Inicial</th>
+            <th>Data Final</th>
+            <th>Propriedade(s)</th>
+            <th>Laboratório</th>
+            <th>Obs.</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (produtor of paginatedProdutores(); track produtor.id) {
+            <tr>
+              <td>{{ produtor.id }}</td>
+              <td>{{ produtor.nome }}</td>
+              <td>{{ produtor.dataInicial | date:'dd/MM/yyyy' }}</td>
+              <td>{{ produtor.dataFinal | date:'dd/MM/yyyy' }}</td>
+              <td>
+                @if ((produtor.propriedades?.length ?? 0) <= 1) {
+                  {{ produtor.propriedades?.[0]?.nome || '-' }}
+                } @else {
+                  <a class="link-propriedades" (click)="abrirModalPropriedades(produtor)">
+                    ({{ produtor.propriedades.length }}) propriedades
+                  </a>
+                }
+              </td>
+              <td>{{ produtor.laboratorio?.nome }}</td>
+              <td>
+                <button mat-icon-button class="btn-obs" (click)="abrirModalObservacoes(produtor)">
+                  <mat-icon>chat_bubble_outline</mat-icon>
+                </button>
+              </td>
+              <td>
+                <button mat-icon-button (click)="produtorSelecionado.set(produtor)" [matMenuTriggerFor]="actionsMenu">
+                  <mat-icon>more_vert</mat-icon>
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="8" class="empty-row">Nenhum registro encontrado.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <mat-menu #actionsMenu="matMenu">
+      <button mat-menu-item (click)="editar(produtorSelecionado()!)">Editar</button>
+      <button mat-menu-item (click)="excluir(produtorSelecionado()!)">Excluir</button>
+    </mat-menu>
+
+    @if (filteredProdutores().length > pageSize) {
+      <div class="pagination">
+        <button mat-icon-button (click)="prevPage()" [disabled]="currentPage() === 0">
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+        <button mat-icon-button (click)="nextPage()" [disabled]="isLastPage()">
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+      </div>
+    }
+
+  </div>
+</div>
